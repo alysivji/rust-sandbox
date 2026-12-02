@@ -43,3 +43,110 @@ cargo check
 
 - `Cargo.toml` is the main configuration language
 - **crates** -- packges of code
+
+## 3. Common Programming Concepts
+
+### Variables and Mutability
+
+- variables are immutable, but you can make them mutable
+  - `let mut x = 5` to make a variable mutable
+  - `let` can only be used in a function
+  - you can declare a variable and then assign things to it
+- constants are values that are bound to a name and not allowed to change
+  - can be decalred in any scope, including global scope
+  - naming convention is to use all uppercase with underscores between words
+  - `const THREE_HOURS_IN_SECONDS: u32 = 60 * 60 * 3`
+  - valid for the entire time a program runs, within the scope in which they were declared
+- shadowing -- declaring a new variable with the same name as a previous variable
+  - first variable is "shadowed" by the second
+  - have to use `let` to reassign the variable and have the variable be immutable after the transformation is completed
+  - we're create a new variable, not mutating an existing variable
+  - shadowed variable can be a different type
+
+### Data Types
+
+- every value in Rust is of a certain `data type`
+- Rust is a `statically typed` language, which means that it needs to know the types of all variables at compile time
+
+#### Scaler Types
+
+- represents a single value
+- 4 primary sclar types
+  - integers -- number without a factional component
+    - can be signed or unsigned
+    - `integer overflow` occurs when you try to use a value greater than the length of bits allow
+    - Rust doesn't include checks for integer overflows in `release` mode, it performs two's complement wrapping
+      - to explicitly handle the possibility of overflow, you can:
+        - wrap using `wrapping_*` methods
+        - return `None` with the `checked_*` methods
+        - return value and boolean indicating overflow with `overflowing_*` methods
+        - saturate at min / max using `saturating_*` methods
+  - floating point numbers -- nubmers with decimal points
+    - two types: `f32` and `f64`
+    - default type is f64 as it is the same speed as f32 with more precision
+    - represented according to the IEEE-754 standard
+  - Booleans -- two possible values `true` and `false`
+    - `bool` type
+    - one byte in size
+  - characters -- primitive alphabetic type
+    - `char` type
+
+#### Compound Types
+
+- group multiple values into one type: tuples and arrays
+- tuples -- number of values of different types into a single type
+  - have a fixed length
+  - `let tup: (i32, f64, u8) = (500, 6.4, 1);`
+  - can destructure a tuple into parts
+  - `x.0` gets the 0th element of the tuple `x`
+  - `unit` -- tuple without any values, i.e. `()`
+- array -- every element has the same type
+  - arrays in Rust are of fied length
+  - `let a: [i32; 5] = [1, 2, 3, 4, 5];`
+  - allocates data on the stack
+  - the `vector` collection type grows and shrinks
+  - `let a = [3; 5];` == `let a = [3, 3, 3, 3, 3]`
+  - `a[0]` gets the 0th element of the array `a`
+  - invalid array element access compiles fine, but results in a runtime error, i.e. panic
+    - this is HUGE, we can't have invalid memory access
+
+### Functions
+
+- `fn` declares new functions
+- `snake_case` is the conventional stype for functions and variable names
+- can define functions before or after, jus tneed to be in a scope the caller can see
+- `parameters` -- special values that are part of the function's signature
+  - must always declare the type of each parmaeter
+- `statements` -- instructions that perform some action and do not return a value
+  - `let x = (let y = 6);`
+    - assignment does not return a value
+- `expressiosn` -- evaluate to a resulant value
+  `{ }` curly-brace block is an expression
+  - `x + 1`
+  - do not include ending semicolons
+  - if you add a semicolon to the end of an expression, you turn it into a statement
+- functions can return values -- need to declare a type
+  - `fn five() -> i32`
+  - return value of the fucntion is the value of the final expression in the function's body
+  - return early using the `return` keyword
+
+### Comments
+
+- `//` single line comment
+- `/* */` multi-line comment
+
+### Control Flow
+
+- `if` expression allows you to branch your code depending on conditions
+  - `if number < 5 { } else { }`
+  - condition must be boolean
+  - `if` is an expression, you can put it on the right side of a `let` statement
+- loops
+  - `loop`
+  - `while`
+  - `for` -- for each loop!
+    - `for number in (1..4)`
+  - use `break` keyword to tell the program to stop executing the loop
+    - you can return values from the break and assign them to a variable
+  - `continue` is also a thing
+  - loop label -- use this to define what you want to break if there are multiple loops
