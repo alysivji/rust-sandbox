@@ -29,8 +29,9 @@ cargo new hello_cargo
 # initialize cargo in an existing project
 cargo init
 
-# build executible
+# build executible -- also updates deps
 cargo build
+
 # compile it for release with optimizations
 cargo build --release
 
@@ -39,10 +40,32 @@ cargo run
 
 # checks if code can compile
 cargo check
+
+# build docs and open in browser
+cargo doc --open
 ```
 
 - `Cargo.toml` is the main configuration language
 - **crates** -- packges of code
+
+### 2. Programming a Guessing Game
+
+- standard library -- https://doc.rust-lang.org/std/index.html
+  - prelude (import statement) -- https://doc.rust-lang.org/std/prelude/index.html
+- `::` -- associated function
+- `&` -- indicates a reference
+  - a way of letting multiple parts of your code access one piece of data without n eeding to copy that data into memory multiple times
+  - references are immutable by default
+- `Result` is an enumeration that is used to encode error-handling information
+  - if `Result` is an `Err` value, `expect` method will cause the program to crash and display the message
+    - if `Result` is an `Ok` value, `expect` will will return the value `Ok` is holding
+- `{}` in `println!` is string templating
+- Rust package registry: https://crates.io/
+- `Cargo.lock` ensures we have reproducible builds
+- `match` does pattern matching
+- `parse` converts strings to another type, it will convert it to the type defined when the variable is declared
+- switch from an `except` to a `match` to handle the error
+- `_` is a catch-all value
 
 ## 3. Common Programming Concepts
 
