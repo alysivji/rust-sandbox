@@ -163,6 +163,14 @@ for token in &tokens {
 - `Clone` -- allows creating copies
 - `PartialEq` -- enables `==` comparison
 
+### Tests
+
+- tests are placed inline at the bottom of the implementation code that they test
+- `#[cfg(test)]` -- Rust attribute that is included when the test configuration is active
+- `use super::*;` -- brings in the various symbols in this file into scope for tests
+- `#[test]` -- annotates the function as a test method
+- `assert!()` and `assert_eq!()` are macros
+
 ## Weekly Checklist
 
 ### Week 1 Checklis
