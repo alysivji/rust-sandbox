@@ -173,3 +173,74 @@ cargo doc --open
     - you can return values from the break and assign them to a variable
   - `continue` is also a thing
   - loop label -- use this to define what you want to break if there are multiple loops
+
+## 4. Understanding Ownership
+
+- ownership is a set of rules that govern how a Rust program manages memory
+- stack and heap are parts of memory available to code to use at runtime
+  - stack is LIFO stack
+    - data stored on the stack must have a known, fixed size
+    - faster than the heap
+    - when your code calls a function, values passed into the function and the function's local vars are pushed onto the stack, when the function is over the values are popped off
+  - heap is not as organized
+    - when you put data on the heap, you request a certain amount of space
+    - memory allocator finds an empty spot in the heap and mark it as being in use, and returns a pointer
+    - you can store pointers to the heap on the stack, as they are a fixed size
+    - accessing data in the heap is generally slower since we have to follow a pointer
+
+### Ownership Rules
+
+- each value in Rust has an owner
+- there can only be one owner at a time
+- when the owner goes out of scope, the value will be dropped
+  - scope is the range within a program for which an item is valid
+
+### Memory and Ownership
+
+- memory is returned once the variable that owns it goes out of scope
+  - when it goes out of scope, Rust calls a function called `drop`
+  - double clearing memory can cause issues so in rust if you assign a variable to another variable (variable is `move`-ed), the first variable might not be valid if its on the heap (as it has the pointer the block in memory)
+- can "deep copy" a variable on the heap with `.clone`
+- implement the `Copy` trait to allow your custom type to copy properly, but you can't implement it if you implement the `Drop` trait
+  - if you copy, the ownership isn't transferred
+- passing a value to a function has similar mechanics to assign value to a variable
+  - when you pass a variable, you pass ownership and it's no longer valid in the place you move into the function
+- assigning a value to another variable moves it
+- when a variable that includes data on the heap goes out of scope, the value will be cleaned up by `drop` unless ownership of the data has been mvoed to another variable
+- anything we pass into a fucntion, we'll need to pass it back in order to use it again, but this is where `references` are useful
+
+### References and Borrowing
+
+- reference is like a pointer in that we can use an address to follow it to where the data is stored
+  - does NOT change ownership
+- unlike a pointer, reference is guaranteed to point to a valid value for the life of that refernece
+- `&` is how you use a reference
+- `*` deferencing operator
+- `borrowing` -- creating a reference
+- references by default are immutable
+  - functions are not able to change the value of something they are borrowing
+- can have mutable referencee: `some_string: &mut String`
+  - can't have multiple mutable references to the same data, as it might cause a data race
+
+#### Data Race Conditions
+
+- two or more pointers access the same data at the same time
+- at least one of the poitners is being used to write to the data
+- there's no mechniasm being used to synchronize access to the data
+
+Rust won't compile programs with data race conditiosn
+
+#### Rules of References
+
+- at any given time, you can have either one mutable reference or any number of immutable references
+- references must always be valid
+
+### Slice Type
+
+- slices lets you reference a contiguous sequence of elements in a collection
+- slice is a kind of reference so it has NO ownership
+- `string slice` is a refernece to a contiguous sequnce of elements of a String
+
+## 5. Using Structs to Sturcture Related Data
+
+https://doc.rust-lang.org/book/ch05-00-structs.html
