@@ -3,16 +3,16 @@ use std::{iter::Peekable, str::Chars};
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Token {
-    LeftBrace,
-    RightBrace,
-    String(String),
-    Number(f64),
     Boolean(bool),
-    Null,
-    Comma,
     Colon,
-    //     LeftBracket,
-    //     RightBracket,
+    Comma,
+    LeftBrace,
+    LeftBracket,
+    Null,
+    Number(f64),
+    RightBrace,
+    RightBracket,
+    String(String),
 }
 
 pub fn tokenize(input: &str) -> Vec<Token> {
@@ -48,6 +48,14 @@ pub fn tokenize(input: &str) -> Vec<Token> {
             }
             ',' => {
                 tokens.push(Token::Comma);
+                chars.next();
+            }
+            '[' => {
+                tokens.push(Token::LeftBracket);
+                chars.next();
+            }
+            ']' => {
+                tokens.push(Token::RightBracket);
                 chars.next();
             }
             _ => {
@@ -219,6 +227,7 @@ mod tests {
         assert_eq!(tokens[2], Token::Null);
     }
 
+    // complete integration
     #[test]
     fn test_simple_object() {
         let tokens = tokenize(r#"{"name": "Alice"}"#);
