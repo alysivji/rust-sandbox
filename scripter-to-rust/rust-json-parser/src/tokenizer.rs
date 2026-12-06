@@ -26,12 +26,10 @@ pub fn tokenize(input: &str) -> Vec<Token> {
     while let Some(&ch) = chars.peek() {
         match ch {
             '"' => {
-                let string_value = read_string(&mut chars);
-                tokens.push(Token::String(string_value));
+                tokens.push(read_string(&mut chars));
             }
             '0'..='9' | '-' => {
-                let number_value = read_number(&mut chars);
-                tokens.push(Token::Number(number_value));
+                tokens.push(read_number(&mut chars));
             }
             't' | 'f' | 'n'=> {
                 tokens.push(read_literal(&mut chars));
@@ -53,7 +51,7 @@ pub fn tokenize(input: &str) -> Vec<Token> {
     tokens
 }
 
-fn read_string(chars: &mut Peekable<Chars<'_>>) -> String {
+fn read_string(chars: &mut Peekable<Chars<'_>>) -> Token {
     let mut result = String::new();
 
     // read the initial "
@@ -75,10 +73,10 @@ fn read_string(chars: &mut Peekable<Chars<'_>>) -> String {
         chars.next();
     }
 
-    result
+    Token::String(result)
 }
 
-fn read_number(chars: &mut Peekable<Chars<'_>>) -> f64 {
+fn read_number(chars: &mut Peekable<Chars<'_>>) -> Token {
     let mut result: String = String::new();
 
     while let Some(&ch) = chars.peek() {
@@ -90,7 +88,7 @@ fn read_number(chars: &mut Peekable<Chars<'_>>) -> f64 {
         chars.next();
     }
 
-    result.parse::<f64>().unwrap()
+    Token::Number(result.parse::<f64>().unwrap())
 }
 
 fn read_literal(chars: &mut Peekable<Chars<'_>>) -> Token {
