@@ -1,3 +1,4 @@
+use core::panic;
 use std::{iter::Peekable, str::Chars};
 
 #[derive(Debug, Clone, PartialEq)]
@@ -6,12 +7,12 @@ pub enum Token {
     RightBrace,
     String(String),
     Number(f64),
+    Boolean(bool),
+    Null,
     //     LeftBracket,
     //     RightBracket,
     //     Comma,
     //     Colon,
-    //     Boolean(bool),
-    //     Null
 }
 
 pub fn tokenize(input: &str) -> Vec<Token> {
@@ -25,12 +26,15 @@ pub fn tokenize(input: &str) -> Vec<Token> {
     while let Some(&ch) = chars.peek() {
         match ch {
             '"' => {
-                let string_value = read_string(& mut chars);
+                let string_value = read_string(&mut chars);
                 tokens.push(Token::String(string_value));
             }
             '0'..='9' | '-' => {
-                let number_value = read_number(& mut chars);
+                let number_value = read_number(&mut chars);
                 tokens.push(Token::Number(number_value));
+            }
+            't' | 'f' | 'n'=> {
+                tokens.push(read_literal(&mut chars));
             }
             '{' => {
                 tokens.push(Token::LeftBrace);
@@ -59,7 +63,7 @@ fn read_string(chars: &mut Peekable<Chars<'_>>) -> String {
     while let Some(&ch) = chars.peek() {
         if ch == '"' && !is_escaped {
             chars.next();
-            break
+            break;
         }
 
         is_escaped = false;
@@ -79,7 +83,7 @@ fn read_number(chars: &mut Peekable<Chars<'_>>) -> f64 {
 
     while let Some(&ch) = chars.peek() {
         if !ch.is_ascii_digit() && ch != '.' && ch != '-' {
-            break
+            break;
         }
 
         result.push(ch);
@@ -87,6 +91,26 @@ fn read_number(chars: &mut Peekable<Chars<'_>>) -> f64 {
     }
 
     result.parse::<f64>().unwrap()
+}
+
+fn read_literal(chars: &mut Peekable<Chars<'_>>) -> Token {
+    let mut result: String = String::new();
+
+    while let Some(&ch) = chars.peek() {
+        if !ch.is_ascii_alphabetic() {
+            break;
+        }
+
+        result.push(ch);
+        chars.next();
+    }
+
+    match result.as_str() {
+        "true" => Token::Boolean(true),
+        "false" => return Token::Boolean(false),
+        "null" => return Token::Null,
+        _ => panic!("not valid literal")
+    }
 }
 
 #[cfg(test)]
@@ -177,5 +201,15 @@ mod tests {
         let tokens = tokenize(".5");
         // Should NOT be interpreted as 0.5
         assert!(!tokens.contains(&Token::Number(0.5)));
+    }
+
+    // keyword tests
+    #[test]
+    fn test_boolean_and_null() {
+        let tokens = tokenize("true false null");
+        assert_eq!(tokens.len(), 3);
+        assert_eq!(tokens[0], Token::Boolean(true));
+        assert_eq!(tokens[1], Token::Boolean(false));
+        assert_eq!(tokens[2], Token::Null);
     }
 }
