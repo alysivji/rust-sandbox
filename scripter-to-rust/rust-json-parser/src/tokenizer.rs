@@ -250,4 +250,128 @@ mod tests {
         assert!(tokens.contains(&Token::String("active".to_string())));
         assert!(tokens.contains(&Token::Boolean(true)));
     }
+
+    #[test]
+    fn test_array() {
+        let tokens = tokenize(r#"[1, 2, 3]"#);
+
+        // Verify we have the right tokens
+        assert_eq!(tokens.len(), 7);
+        assert_eq!(tokens[0], Token::LeftBracket);
+        assert_eq!(tokens[1], Token::Number(1.0));
+        assert_eq!(tokens[2], Token::Comma);
+        assert_eq!(tokens[3], Token::Number(2.0));
+        assert_eq!(tokens[4], Token::Comma);
+        assert_eq!(tokens[5], Token::Number(3.0));
+        assert_eq!(tokens[6], Token::RightBracket);
+    }
+
+    #[test]
+    fn test_nested_objects() {
+        let tokens = tokenize(r#"{"user": {"name": "Alice"}}"#);
+
+        assert_eq!(
+            tokens,
+            vec![
+                Token::LeftBrace,
+                Token::String("user".to_string()),
+                Token::Colon,
+                Token::LeftBrace,
+                Token::String("name".to_string()),
+                Token::Colon,
+                Token::String("Alice".to_string()),
+                Token::RightBrace,
+                Token::RightBrace,
+            ]
+        );
+    }
+
+    #[test]
+    fn test_zero() {
+        assert_eq!(tokenize("0"), vec![Token::Number(0.0)]);
+    }
+
+    #[test]
+    fn test_negative_decimal() {
+        assert_eq!(tokenize("-0.5"), vec![Token::Number(-0.5)]);
+    }
+
+    #[test]
+    fn test_empty_input() {
+        assert!(tokenize("").is_empty());
+    }
+
+    #[test]
+    fn test_whitespace_only() {
+        assert!(tokenize(" \t\n\r ").is_empty());
+    }
+
+    #[test]
+    fn test_complex_json() {
+        let input = include_str!("../test_data/simple_example.json");
+
+        assert_eq!(
+            tokenize(input),
+            vec![
+                Token::LeftBrace,
+                Token::String("name".to_string()),
+                Token::Colon,
+                Token::String("Alice Johnson".to_string()),
+                Token::Comma,
+                Token::String("age".to_string()),
+                Token::Colon,
+                Token::Number(28.0),
+                Token::Comma,
+                Token::String("email".to_string()),
+                Token::Colon,
+                Token::String("alice@example.com".to_string()),
+                Token::Comma,
+                Token::String("active".to_string()),
+                Token::Colon,
+                Token::Boolean(true),
+                Token::Comma,
+                // Preferences
+                Token::String("preferences".to_string()),
+                Token::Colon,
+                Token::LeftBrace,
+                Token::String("theme".to_string()),
+                Token::Colon,
+                Token::String("dark".to_string()),
+                Token::Comma,
+                Token::String("notifications".to_string()),
+                Token::Colon,
+                Token::Boolean(true),
+                Token::Comma,
+                Token::String("language".to_string()),
+                Token::Colon,
+                Token::String("en".to_string()),
+                Token::RightBrace,
+                Token::Comma,
+                // Tags
+                Token::String("tags".to_string()),
+                Token::Colon,
+                Token::LeftBracket,
+                Token::String("developer".to_string()),
+                Token::Comma,
+                Token::String("rust".to_string()),
+                Token::Comma,
+                Token::String("python".to_string()),
+                Token::RightBracket,
+                Token::Comma,
+                // Metadata
+                Token::String("metadata".to_string()),
+                Token::Colon,
+                Token::LeftBrace,
+                Token::String("created".to_string()),
+                Token::Colon,
+                Token::String("2023-01-15T10:30:00Z".to_string()),
+                Token::Comma,
+                Token::String("updated".to_string()),
+                Token::Colon,
+                Token::String("2023-12-01T15:45:30Z".to_string()),
+                Token::RightBrace,
+                Token::RightBrace,
+            ]
+        );
+    }
 }
