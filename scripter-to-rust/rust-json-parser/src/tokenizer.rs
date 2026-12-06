@@ -1,3 +1,5 @@
+use std::{iter::Peekable, str::Chars};
+
 #[derive(Debug, Clone, PartialEq)]
 pub enum Token {
     LeftBrace,
@@ -13,71 +15,78 @@ pub enum Token {
 }
 
 pub fn tokenize(input: &str) -> Vec<Token> {
-    // this feels like a state machine since we're gonna be in different modes,
-    // each mode reads things in a different way
+    let mut tokens = Vec::new();
 
-    let mut tokens: Vec<Token> = Vec::new();
+    // &str is a "string slice" - a view into string data
+    // It doesn't own the data, just borrows it
+    // .peekable() lets us look ahead without consuming characters
+    let mut chars = input.chars().peekable();
 
-    let mut is_reading_string: bool = false;
-    let mut string_token: String = String::new();
-    let mut is_escaped: bool = false;
-
-    let mut is_reading_number: bool = false;
-    let mut number_token: String = String::new();
-
-    for character in input.chars() {
-        if is_reading_string {
-
-            if character == '"' && !is_escaped {
-                tokens.push(Token::String(string_token.clone()));
-                is_reading_string = false;
-                continue;
-            }
-
-            is_escaped = false;
-            if character == '/' {
-                is_escaped = true
-            }
-
-            string_token.push(character);
-            continue;
-        }
-
-        if is_reading_number {
-            println!("{character:?}");
-            let result = character.is_ascii_digit();
-            println!("{result:?}");
-            if character.is_ascii_digit() || character == '.' {
-                number_token.push(character);
-            } else {
-                println!("here");
-                // we should probably raise an Exception if we can't parse
-                let number: f64 = number_token.parse::<f64>().unwrap();
-                tokens.push(Token::Number(number));
-                is_reading_number = false;
-            }
-            println!("{number_token:?}");
-            continue;
-        }
-
-        println!("hre2");
-
-        match character {
-            '{' => tokens.push(Token::LeftBrace),
-            '}' => tokens.push(Token::RightBrace),
+    while let Some(&ch) = chars.peek() {
+        match ch {
             '"' => {
-                is_reading_string = true;
-                string_token.clear();
-            },
-            '0'..='9' | '-' | '.'  => {
-                is_reading_number = true;
-                number_token.push(character);
+                let string_value = read_string(& mut chars);
+                tokens.push(Token::String(string_value));
             }
-            _ => (),
+            '0'..='9' | '-' => {
+                let number_value = read_number(& mut chars);
+                tokens.push(Token::Number(number_value));
+            }
+            '{' => {
+                tokens.push(Token::LeftBrace);
+                chars.next();
+            }
+            '}' => {
+                tokens.push(Token::RightBrace);
+                chars.next();
+            }
+            _ => {
+                chars.next(); // skip other characters for this example
+            }
         }
     }
 
     tokens
+}
+
+fn read_string(chars: &mut Peekable<Chars<'_>>) -> String {
+    let mut result = String::new();
+
+    // read the initial "
+    chars.next();
+
+    let mut is_escaped = false;
+    while let Some(&ch) = chars.peek() {
+        if ch == '"' && !is_escaped {
+            chars.next();
+            break
+        }
+
+        is_escaped = false;
+        if ch == '/' {
+            is_escaped = true;
+        }
+
+        result.push(ch);
+        chars.next();
+    }
+
+    result
+}
+
+fn read_number(chars: &mut Peekable<Chars<'_>>) -> f64 {
+    let mut result: String = String::new();
+
+    while let Some(&ch) = chars.peek() {
+        if !ch.is_ascii_digit() && ch != '.' && ch != '-' {
+            break
+        }
+
+        result.push(ch);
+        chars.next();
+    }
+
+    result.parse::<f64>().unwrap()
 }
 
 #[cfg(test)]
@@ -148,25 +157,25 @@ mod tests {
         assert_eq!(tokens[0], Token::Number(42.0));
     }
 
-    // #[test]
-    // fn test_negative_number() {
-    //     let tokens = tokenize("-42");
-    //     assert_eq!(tokens.len(), 1);
-    //     assert_eq!(tokens[0], Token::Number(-42.0));
-    // }
+    #[test]
+    fn test_negative_number() {
+        let tokens = tokenize("-42");
+        assert_eq!(tokens.len(), 1);
+        assert_eq!(tokens[0], Token::Number(-42.0));
+    }
 
-    // #[test]
-    // fn test_decimal_number() {
-    //     let tokens = tokenize("0.5");
-    //     assert_eq!(tokens.len(), 1);
-    //     assert_eq!(tokens[0], Token::Number(0.5));
-    // }
+    #[test]
+    fn test_decimal_number() {
+        let tokens = tokenize("0.5");
+        assert_eq!(tokens.len(), 1);
+        assert_eq!(tokens[0], Token::Number(0.5));
+    }
 
-    // #[test]
-    // fn test_leading_decimal_not_a_number() {
-    //     // .5 is invalid JSON - numbers must have leading digit (0.5 is valid)
-    //     let tokens = tokenize(".5");
-    //     // Should NOT be interpreted as 0.5
-    //     assert!(!tokens.contains(&Token::Number(0.5)));
-    // }
+    #[test]
+    fn test_leading_decimal_not_a_number() {
+        // .5 is invalid JSON - numbers must have leading digit (0.5 is valid)
+        let tokens = tokenize(".5");
+        // Should NOT be interpreted as 0.5
+        assert!(!tokens.contains(&Token::Number(0.5)));
+    }
 }
